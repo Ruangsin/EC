@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EC Faculty Interactive Dashboard 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-pink: #ff69b4;
+            --dark-pink: #d81b60;
+            --light-pink: #fce4ec;
+            --deep-maroon: #4a001f;
+            --bg-gray: #fff5f7;
+            --card-shadow: 0 8px 25px rgba(244, 143, 177, 0.15);
+            --ayutthaya-color: #ff8da1;
+            --nonthaburi-color: #ff4081;
+            --suphan-color: #c2185b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Kanit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-gray);
+            color: #333;
+            padding-bottom: 60px;
+        }
+
+        /* Top Header Area */
+        header {
+            background: linear-gradient(135deg, #ff4081, #d81b60);
+            color: white;
+            padding: 35px 20px;
+            text-align: center;
+            border-radius: 0 0 25px 25px;
+            box-shadow: 0 4px 15px rgba(216, 27, 96, 0.25);
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        header p {
+            font-weight: 300;
+            font-size: 0.95rem;
+            opacity: 0.95;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Modern Navigation Tabs */
+        .tab-navigation {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            padding: 12px 30px;
+            font-size: 1.05rem;
+            font-weight: 500;
+            border: 2px solid var(--primary-pink);
+            background: white;
+            color: var(--dark-pink);
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .tab-btn.active, .tab-btn:hover {
+            background: var(--dark-pink);
+            color: white;
+            border-color: var(--dark-pink);
+            box-shadow: 0 5px 15px rgba(216, 27, 96, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* KPI Dashboard Row */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-card {
+            background: white;
+            padding: 22px;
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            border-left: 6px solid var(--primary-pink);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .kpi-info h3 {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .kpi-info p {
+            font-size: 1.7rem;
+            font-weight: 600;
+            color: var(--deep-maroon);
+        }
+
+        .kpi-icon {
+            font-size: 2.2rem;
+            color: var(--primary-pink);
+            opacity: 0.75;
+        }
+
+        /* NEW Section: Campus Breakdown Boxes inside Overview Tab */
+        .section-title {
+            font-size: 1.25rem;
+            color: var(--deep-maroon);
+            margin: 25px 0 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid #ffd4dc;
+            padding-bottom: 8px;
+        }
+
+        .campus-breakdown-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .campus-summary-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            padding: 20px;
+            border-top: 5px solid var(--primary-pink);
+        }
+
+        .campus-summary-card.ayutthaya { border-top-color: var(--ayutthaya-color); }
+        .campus-summary-card.nonthaburi { border-top-color: var(--nonthaburi-color); }
+        .campus-summary-card.suphanburi { border-top-color: var(--suphan-color); }
+
+        .campus-card-header {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--deep-maroon);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .campus-card-header span {
+            font-size: 0.8rem;
+            padding: 3px 10px;
+            background: var(--light-pink);
+            border-radius: 10px;
+            color: var(--dark-pink);
+        }
+
+        .campus-stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #f0f0f0;
+            font-size: 0.95rem;
+        }
+        .campus-stat-row:last-child { border-bottom: none; }
+        .campus-stat-row span.val { font-weight: 500; color: var(--dark-pink); }
+
+        /* Analytics Section (Charts) */
+        .analytics-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            height: 300px;
+            position: relative;
+        }
+
+        .chart-container h4 {
+            margin-bottom: 12px;
+            color: var(--deep-maroon);
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Filter & Search controls (Tab 2) */
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border: 2px solid #ffdae0;
+            border-radius: 25px;
+            outline: none;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary-pink);
+            box-shadow: 0 0 8px rgba(255, 105, 180, 0.2);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-pink);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 18px;
+            border: none;
+            background: var(--light-pink);
+            color: var(--dark-pink);
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--dark-pink);
+            color: white;
+        }
+
+        /* Faculty Cards Grid */
+        .faculty-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 20px;
+        }
+
+        .faculty-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border-top: 4px solid var(--primary-pink);
+            transition: all 0.3s;
+        }
+
+        .faculty-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(244, 143, 177, 0.25);
+        }
+
+        .card-body {
+            padding: 20px;
+            flex-grow: 1;
+        }
+
+        .campus-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            background-color: #fff0f3;
+            color: #e91e63;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .faculty-name {
+            font-size: 1.2rem;
+            color: var(--deep-maroon);
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .faculty-position {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .info-row {
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-row i {
+            color: var(--primary-pink);
+            width: 14px;
+        }
+
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 12px;
+        }
+
+        .tag {
+            background: #fdf2f4;
+            border: 1px solid #ffe4e8;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-size: 0.7rem;
+            color: #d81b60;
+        }
+
+        .card-footer {
+            padding: 12px 20px;
+            background: #fffcfd;
+            border-top: 1px solid #ffe4e8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pub-count {
+            font-size: 0.8rem;
+            color: #555;
+        }
+
+        .pub-count strong {
+            color: var(--dark-pink);
+        }
+
+        .view-btn {
+            background: none;
+            border: none;
+            color: var(--dark-pink);
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.85rem;
+        }
+
+        .view-btn:hover {
+            text-decoration: underline;
+        }
+
+        /* Profile Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(74, 0, 31, 0.4);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 700px;
+            max-height: 80vh;
+            border-radius: 20px;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+            padding: 30px;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #bbb;
+        }
+
+        .close-modal:hover { color: var(--dark-pink); }
+
+        .modal-header-title {
+            color: var(--deep-maroon);
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--light-pink);
+            padding-bottom: 8px;
+        }
+
+        .modal-section { margin-bottom: 18px; }
+
+        .modal-section h5 {
+            color: var(--dark-pink);
+            font-size: 0.95rem;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pub-list { list-style: none; }
+
+        .pub-item {
+            background: #fff9fa;
+            border-left: 3px solid var(--primary-pink);
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            border-radius: 0 6px 6px 0;
+            line-height: 1.4;
+        }
+
+        @media(max-width: 768px) {
+            .analytics-section { grid-template-columns: 1fr; }
+            .controls { flex-direction: column; align-items: stretch; }
+            .filter-buttons { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <h1><i class="fa-solid fa-chart-line"></i> EC Faculty & Academic Dashboard</h1>
+            <p>หลักสูตรศิลปศาสตรบัณฑิต สาขาวิชาภาษาอังกฤษเพื่อการสื่อสาร (EC) | ข้อมูลตามเกณฑ์ AUN-QA ปีการศึกษา 2568</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="tab-navigation">
+            <button class="tab-btn active" onclick="switchTab('overview-tab', this)">
+                <i class="fa-solid fa-pie-chart"></i> ภาพรวมหลักสูตร (Overview)
+            </button>
+            <button class="tab-btn" onclick="switchTab('directory-tab', this)">
+                <i class="fa-solid fa-address-book"></i> ค้นหาทำเนียบคณาจารย์
+            </button>
+        </div>
+
+        <div id="overview-tab" class="tab-content active">
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-info">
+                        <h3>อาจารย์ประจำทั้งหมด</h3>
+                        <p>15 คน</p>
+                    </div>
+                    <div class="kpi-icon"><i class="fa-solid fa-users"></i></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-info">
+                        <h3>คุณวุฒิปริญญาเอก</h3>
+                        <p>4 คน</p>
+                    </div>
+                    <div class="kpi-icon"><i class="fa-solid fa-user-doctor"></i></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-info">
+                        <h3>คุณวุฒิปริญญาโท</h3>
+                        <p>11 คน</p>
+                    </div>
+                    <div class="kpi-icon"><i class="fa-solid fa-user-graduate"></i></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-info">
+                        <h3>ผลงานวิชาการรวม</h3>
+                        <p>37 ผลงาน</p>
+                    </div>
+                    <div class="kpi-icon"><i class="fa-solid fa-book"></i></div>
+                </div>
+            </div>
+
+            <div class="section-title">
+                <i class="fa-solid fa-layer-group"></i> ข้อมูลสรุปจำแนกตามศูนย์พื้นที่ (Campus Breakdown)
+            </div>
+            <div class="campus-breakdown-grid">
+                <div class="campus-summary-card ayutthaya">
+                    <div class="campus-card-header">
+                        ศูนย์พระนครศรีอยุธยา
+                        <span>5 คน</span>
+                    </div>
+                    <div class="campus-stat-row">
+                        <span><i class="fa-solid fa-user-doctor"></i> ปริญญาเอก</span>
+                        <span class="val">1 คน</span>
+                    </div>
+                    <div class="campus-stat-row">
+                        <span><i class="fa-solid fa-user-graduate"></i> ปริญญาโท</span>
+                        <span class="val">4 คน</span>
+                    </div>
+                    <div class="campus-stat-row">
+                        <span><i class="fa-solid fa-scroll"></i> ผลงานวิชาการรวม</span>
+                        <span class="val">14 รายการ</span>
+                    </div>
+                </div>
+                <div class="campus-summary-card nonthaburi">
+                    <div class="campus-card-header">
+                        ศูนย์นนทบุรี
+                        <span>5 คน</span>
+                    </div>
+                    <div class="campus-stat-row">
+                        <span><i class="fa-solid fa-user-doctor"></i> ปริญญาเอก</span>
+                        <span class="val">1 คน</span>
+                    </div>
+                    <div class="campus-stat-row">
+                        <span><i class="fa-solid fa-user-graduate"></i> ปริญญาโท</span>
+                        <span class="val">4 คน</span>
+                    </div>
+                    <div class="campus-stat-row">
+                        <span><i class="fa-solid fa-scroll"></i> ผลงานวิชาการรวม</span>
+                        <span class="val">11 รายการ</span>
+                    </div>
+                </div>
+                <div class="campus-summary-card suphanburi">
+                    <div class="campus-card-header">
+                        ศูนย์สุพรรณบุรี
+                        <span>5 คน</span>
+                    </div>
+                    <div class="campus-stat-row">
+                        <span><i class="fa-solid fa-user-doctor"></i> ปริญญาเอก</span>
+                        <span class="val">2 คน</span>
+                    </div>
+                    <div class="campus-stat-row">
+                        <span><i class="fa-solid fa-user-graduate"></i> ปริญญาโท</span>
+                        <span class="val">3 คน</span>
+                    </div>
+                    <div class="campus-stat-row">
+                        <span><i class="fa-solid fa-scroll"></i> ผลงานวิชาการรวม</span>
+                        <span class="val">12 รายการ</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analytics-section">
+                <div class="chart-container">
+                    <h4><i class="fa-solid fa-chart-column"></i> สถิติจำนวนอาจารย์และผลงานแยกตามศูนย์พื้นที่</h4>
+                    <canvas id="campusComparisonChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h4><i class="fa-solid fa-chart-pie"></i> สัดส่วนคุณวุฒิการศึกษาอาจารย์รวมในหลักสูตร</h4>
+                    <canvas id="educationPieChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div id="directory-tab" class="tab-content">
+            <div class="controls">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchInput" placeholder="พิมพ์ชื่อคณาจารย์ หรือ คำสำคัญของความเชี่ยวชาญเพื่อค้นหา...">
+                </div>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" onclick="applyCampusFilter('ทั้งหมด')">ทั้งหมด</button>
+                    <button class="filter-btn" onclick="applyCampusFilter('พระนครศรีอยุธยา')">พระนครศรีอยุธยา</button>
+                    <button class="filter-btn" onclick="applyCampusFilter('นนทบุรี')">นนทบุรี</button>
+                    <button class="filter-btn" onclick="applyCampusFilter('สุพรรณบุรี')">สุพรรณบุรี</button>
+                </div>
+            </div>
+
+            <div class="faculty-grid" id="facultyGrid"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="detailsModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeDetailsModal()">&times;</span>
+            <div class="modal-header-title" id="modalTitle">ชื่อคณาจารย์</div>
+            
+            <div class="modal-section">
+                <h5><i class="fa-solid fa-building"></i> ศูนย์พื้นที่ประจำการ</h5>
+                <p id="modalCampus" style="font-size: 0.95rem;">-</p>
+            </div>
+
+            <div class="modal-section">
+                <h5><i class="fa-solid fa-user-graduate"></i> ประวัติคุณวุฒิการศึกษา</h5>
+                <p id="modalEducation" style="font-size: 0.9rem; line-height: 1.5; color: #444; white-space: pre-line;">-</p>
+            </div>
+
+            <div class="modal-section">
+                <h5><i class="fa-solid fa-star"></i> กลุ่มความเชี่ยวชาญวิชาการ</h5>
+                <div class="tags-container" id="modalExpertise"></div>
+            </div>
+
+            <div class="modal-section">
+                <h5><i class="fa-solid fa-book-open"></i> ผลงานวิชาการที่สืบค้นได้</h5>
+                <ul class="pub-list" id="modalPublications"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Structured Database mapped from original docx text securely
+        const facultyDataset = [
+            {
+                name: "ดร.สนธยา รัตนศักดิ์", position: "ผู้ช่วยศาสตราจารย์", campus: "พระนครศรีอยุธยา", degree: "ปริญญาเอก",
+                edu: "ปริญญาเอก: ศศ.ด. สหสาขาวิชาภาษาอังกฤษเป็นภาษานานาชาติ | จุฬาลงกรณ์มหาวิทยาลัย (2565)\nปริญญาโท: ไม่ปรากฏข้อมูลในเอกสารสรุป",
+                expertise: ["สหสาขาวิชาภาษาอังกฤษเป็นภาษานานาชาติ", "phonological processes", "English connected speech", "L2 speech learning", "questionnaire construction", "MOOC instructional design"],
+                pubs: [
+                    "2568 | Rattanasak, S. (2025). Phonological processes in English connected speech. Cogent Education, 12(1), 1–15. (นานาชาติ) [น้ำหนัก 1.0]",
+                    "2568 | Plengkham, B., Rattanasak, S. et al. (2025). 6Ps guidelines for constructing an English questionnaire. Journal of Education and Learning, 14(3), 212–220. (นานาชาติ) [น้ำหนัก 1.0]",
+                    "2566 | Nittayathammakul, V., Rattanasak, S. et al. (2023). Imagineering MOOC instructional design model. IJET, 18(19), 84–102. (นานาชาติ) [น้ำหนัก 1.0]",
+                    "2566 | Rattanasak, S. (2023). The interplay between Internet-based reading resources. OJCMT, 13(2), e202321. (นานาชาติ) [น้ำหนัก 1.0]",
+                    "2566 | Rattanasak, S. et al. (2023). Read the World (3rd ed.). Triple Group. (หนังสือผ่าน peer review) [น้ำหนัก 1.0]"
+                ]
+            },
+            {
+                name: "อาจารย์ วัชรพันธ์ แสนสิทธิ์", position: "อาจารย์", campus: "พระนครศรีอยุธยา", degree: "ปริญญาโท",
+                edu: "ปริญญาโท: ศศ.ม. ภาษาอังกฤษ | มหาวิทยาลัยนเรศวร (2548)\nปริญญาเอก: ไม่ปรากฏข้อมูลในเอกสารสรุป",
+                expertise: ["ภาษาอังกฤษ", "English sentence types", "literary devices", "comparative character analysis"],
+                pubs: [
+                    "2564 | วัชรพันธ์ แสนสิทธิ์. (2564). Types of English Sentences. มทร.สุวรรณภูมิ. 152 หน้า. (หนังสือผ่าน peer review) [น้ำหนัก 1.0]",
+                    "2566 | วัชรพันธ์ แสนสิทธิ์. (2566). An analysis of the literary devices in the fiction 'Pride and Prejudice'. (หนังสือผ่าน peer review) [น้ำหนัก 1.0]",
+                    "2566 | วัชรพันธ์ แสนสิทธิ์. (2566). A comparative analysis of the main character 'Jane Eyre' with the writer's life. (หนังสือผ่าน peer review) [น้ำหนัก 1.0]"
+                ]
+            },
+            {
+                name: "อาจารย์ เรืองสิน ปลื้มปั่น", position: "อาจารย์", campus: "พระนครศรีอยุธยา", degree: "ปริญญาโท",
+                edu: "ปริญญาโท: ค.ม. การสอนภาษาอังกฤษ | มหาวิทยาลัยราชภัฏเทพสตรี (2557)",
+                expertise: ["การสอนภาษาอังกฤษ", "innovative learning management", "organizational values", "innovative training courses"],
+                pubs: [
+                    "2568 | Pluempan, R. (2025). Innovative learning management for driving organizational values. J. Liberal Arts RMUTSB, 7(3), 331–346. (ระดับชาติ) [น้ำหนัก 0.8]",
+                    "2567 | Yongkerd, N., Suksai, S., Malinin, W., Pluempan, R. et al. (2024). Development of innovative training courses. J. Liberal Arts RMUTSB, 6(2), 459–472. (ระดับชาติ) [น้ำหนัก 0.8]"
+                ]
+            },
+            {
+                name: "อาจารย์ วันวิสาข์ มาสูตร์", position: "อาจารย์", campus: "พระนครศรีอยุธยา", degree: "ปริญญาโท",
+                edu: "ปริญญาโท: ศษ.ม. การสอนภาษาอังกฤษในฐานะภาษาต่างประเทศ | มหาวิทยาลัยศิลปากร (2557)",
+                expertise: ["การสอนภาษาอังกฤษในฐานะภาษาต่างประเทศ", "English communication strategies", "English reading materials"],
+                pubs: [
+                    "2566 | Masoot, W., & Srichat, S. (2023). English communication strategies of Ayutthaya Night Market. J. Liberal Art RMUTSB, 5(3), 607–621. (ระดับชาติ) [น้ำหนัก 0.8]",
+                    "2566 | Rattanasak, S. et al. (2023). Read the World (3rd ed.). Triple Group. (หนังสือผ่าน peer review) [น้ำหนัก 1.0]"
+                ]
+            },
+            {
+                name: "อาจารย์ ศีตกาล ศรีฉัตร", position: "อาจารย์", campus: "พระนครศรีอยุธยา", degree: "ปริญญาโท",
+                edu: "ปริญญาโท: ศศ.ม. ภาษาศาสตร์ประยุกต์ (การสอนภาษาอังกฤษ) | มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าธนบุรี (2555)",
+                expertise: ["ภาษาศาสตร์ประยุกต์", "การสอนภาษาอังกฤษ", "English communication strategies", "English reading materials"],
+                pubs: [
+                    "2566 | Masoot, W., & Srichat, S. (2023). English communication strategies of Ayutthaya Night Market. J. Liberal Art RMUTSB, 5(3), 607–621. (ระดับชาติ) [น้ำหนัก 0.8]",
+                    "2566 | Rattanasak, S. et al. (2023). Read the World (3rd ed.). Triple Group. (หนังสือผ่าน peer review) [น้ำหนัก 1.0]"
+                ]
+            },
+            {
+                name: "อาจารย์ วนิดา วงศ์บรรณาคม", position: "อาจารย์", campus: "นนทบุรี", degree: "ปริญญาโท",
+                edu: "ปริญญาโท: ศศ.ม. ภาษาศาสตร์ประยุกต์ (การสอนภาษาอังกฤษ) | มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าธนบุรี (2549)",
+                expertise: ["ภาษาศาสตร์ประยุกต์", "translation strategies", "passive voice construction", "gender and translation"],
+                pubs: [
+                    "2567 | ทิวา ใจหลัก, นิรมล จันทร์แย้ม, วนิดา วงศ์บรรณาคม และ พิชญ์สินี. (2567). เพศสภาพของนักแปลกับกลวิธีการแปลหน่วยสร้างประโยคกรรมวาจก. วารสารศิลปศาสตร์วิชาการและวิจัย, 19(1), 162–176. (ระดับชาติ) [น้ำหนัก 0.6]"
+                ]
+            },
+            {
+                name: "ดร.ณัฐวิภา วิริยา", position: "ผู้ช่วยศาสตราจารย์", campus: "นนทบุรี", degree: "ปริญญาเอก",
+                edu: "ปริญญาเอก: ปร.ด. หลักสูตรและการสอน (กลุ่มการสอนภาษาอังกฤษ) | มหาวิทยาลัยศิลปากร (2554)",
+                expertise: ["หลักสูตรและการสอน", "technical/industrial English", "English grammar"],
+                pubs: [
+                    "2566 | ณัฐวิภา วิริยา. (2566). ภาษาอังกฤษเทคโนโลยีช่างอุตสาหกรรม. เอ็กซ์เปอร์เน็ท. (หนังสือผ่าน peer review) [น้ำหนัก 1.0]",
+                    "2566 | ณัฐวิภา วิริยา. (2566). Grammar ภาษาอังกฤษฉบับสมบูรณ์ (พิมพ์ครั้งที่ 3). เอ็กซ์เปอร์เน็ท. (หนังสือผ่าน peer review) [น้ำหนัก 1.0]"
+                ]
+            },
+            {
+                name: "อาจารย์ จรัญ อ่อนขาว", position: "อาจารย์", campus: "นนทบุรี", degree: "ปริญญาโท",
+                edu: "ปริญญาโท: ศศ.ม. การสอนภาษาอังกฤษเป็นภาษาต่างประเทศ | มหาวิทยาลัยธรรมศาสตร์ (2552)",
+                expertise: ["การสอนภาษาอังกฤษ", "English for service", "multisensory English teaching", "transport contexts"],
+                pubs: [
+                    "2566 | จรัญ อ่อนขาว. (2566). การพัฒนาการใช้ภาษาอังกฤษของผู้ประกอบการรถยนต์รับจ้างสามล้อ. วารสารปาริชาติ, 36(1), 125–128. (ระดับชาติ) [น้ำหนัก 0.8]",
+                    "2565 | จรัญ อ่อนขาว. (2565). การสื่อสารภาษาอังกฤษเพื่องานบริการ. โอเดียนสโตร์. (หนังสือผ่าน peer review) [น้ำหนัก 1.0]",
+                    "2565 | จรัญ อ่อนขาว. (2565). การพัฒนาการใช้ภาษาอังกฤษเพื่อการสื่อสาร สถานีรถไฟอยุธยา. วารสารสักทอง, 28(2), 46–59. (ระดับชาติ) [น้ำหนัก 0.8]",
+                    "2563 | จรัญ อ่อนขาว. (2563). การพัฒนารูปแบบการสอนภาษาอังกฤษด้วยแนวคิดพหุประสาทสัมผัส. วารสาร มทร.สุวรรณภูมิ, 5(2), 219–235. (ระดับชาติ) [น้ำหนัก 0.8]"
+                ]
+            },
+            {
+                name: "อาจารย์ ราชันย์ ปรึกษา", position: "อาจารย์", campus: "นนทบุรี", degree: "ปริญญาโท",
+                edu: "ปริญญาโท: ศศ.ม. ภาษาศาสตร์ประยุกต์ | มหาวิทยาลัยเกษตรศาสตร์ (2558)",
+                expertise: ["ภาษาศาสตร์ประยุกต์", "academic report conducting", "interdisciplinary social development"],
+                pubs: [
+                    "2568 | Juthaphiw, R., Singsoopa, T., Prueksa, R. et al. (2025). Marginal Benefit Incidence of Social Spending in Thailand. Journal of Interdisciplinary Social Development. (นานาชาติ) [น้ำหนัก 0.6]",
+                    "2566 | Uamsathit et al. (2023). Problems of Academic Report Conducting. J. Liberal Arts RMUTSB, 5(3), 550–563. (ระดับชาติ) [น้ำหนัก 0.8]"
+                ]
+            },
+            {
+                name: "อาจารย์ วโรทัย สมมิตร", position: "อาจารย์", campus: "นนทบุรี", degree: "ปริญญาโท",
+                edu: "ปริญญาโท: ศศ.ม. การแปลเพื่อการศึกษาและธุรกิจ | มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าพระนครเหนือ (2555)",
+                expertise: ["การแปลเพื่อการศึกษาและธุรกิจ", "academic report conducting", "innovation knowledge management"],
+                pubs: [
+                    "2568 | Mahamad, N. et al. (2025). Innovation Knowledge Management Systems for Enhancing Education Quality Assurance. IJSASR, 5(6), 819–840. (นานาชาติ) [น้ำหนัก 1.0]",
+                    "2566 | Uamsathit et al. (2023). Problems of Academic Report Conducting. J. Liberal Arts RMUTSB, 5(3), 550–563. (ระดับชาติ) [น้ำหนัก 0.8]"
+                ]
+            },
+            {
+                name: "ผู้ช่วยศาสตราจารย์ จำรัก ซื่อตรง", position: "ผู้ช่วยศาสตราจารย์", campus: "สุพรรณบุรี", degree: "ปริญญาโท",
+                edu: "ปริญญาโท: ศษ.ม. การสอนภาษาอังกฤษในฐานะภาษาต่างประเทศ | มหาวิทยาลัยศิลปากร (2546)",
+                expertise: ["การสอนภาษาอังกฤษในฐานะภาษาต่างประเทศ", "English writing", "attitudes toward English learning"],
+                pubs: [
+                    "2566 | จำรัก ซื่อตรง. (2566). เจตคติที่มีต่อการเรียนภาษาอังกฤษ. ประชุม RMUTSB ครั้งที่ 6. (ระดับชาติ) [น้ำหนัก 0.2]",
+                    "2565 | จำรัก ซื่อตรง. (2565). รูปแบบการสืบทอดภูมิปัญญาผลิตภัณฑ์พื้นบ้าน. ประชุม RMUTSB ครั้งที่ 6. (ระดับชาติ) [น้ำหนัก 0.2]",
+                    "2562 | จำรัก ซื่อตรง. (2562). Communicative English Writing. มทร.สุวรรณภูมิ. (หนังสือผ่าน peer review) [น้ำหนัก 1.0]"
+                ]
+            },
+            {
+                name: "อาจารย์ ผ่องพรรณ สาคะรังค์", position: "อาจารย์", campus: "สุพรรณบุรี", degree: "ปริญญาโท",
+                edu: "ปริญญาโท: M.A. TESOL Studies | The University of Queensland, Australia (2547)",
+                expertise: ["TESOL Studies", "culture learning/teaching", "ChatGPT-assisted sentence correction"],
+                pubs: [
+                    "2566 | ผ่องพรรณ สาคะรังค์. (2566). การศึกษาประสิทธิภาพ ChatGPT ในการตรวจแก้ไขโครงสร้างประโยค. ประชุม RMUTSB ครั้งที่ 6. (ระดับชาติ) [น้ำหนัก 0.2]",
+                    "2564 | ผ่องพรรณ สาคะรังค์. (2564). From Culture Learning to Teaching. วารสารวิจัยราชภัฏพระนคร, 16(1), 288–305. (ระดับชาติ) [น้ำหนัก 0.6]",
+                    "2564 | Sakarung, P. (2021). From Culture Learning to Teaching (Abstract). 11th Int'l Conference. (นานาชาติ) [น้ำหนัก 0.4]"
+                ]
+            },
+            {
+                name: "ดร.พลารัก ไชยโย", position: "ผู้ช่วยศาสตราจารย์", campus: "สุพรรณบุรี", degree: "ปริญญาเอก",
+                edu: "ปริญญาเอก: ศษ.ด. หลักสูตรและการสอน | มหาวิทยาลัยเกษตรศาสตร์ (2555)",
+                expertise: ["หลักสูตรและการสอน", "English-Thai translation", "tourism/homestay behaviour"],
+                pubs: [
+                    "2565 | Sangiemsilp, P. & Chaiyo, P. (2022). Tourists' Behavior in selecting accommodation at Wang-Yang Homestay. INT-JECSE. (นานาชาติ) [น้ำหนัก 0.4]",
+                    "2563 | Chaiyo, P. (2020). Errors in Translating Articles from English into Thai. IJSRP, 10(7). (นานาชาติ) [น้ำหนัก 0.4]"
+                ]
+            },
+            {
+                name: "อาจารย์ มนพัฒน์ บุณยะบูรณ", position: "อาจารย์", campus: "สุพรรณบุรี", degree: "ปริญญาโท",
+                edu: "ปริญญาโท: ศษ.ม. การสอนภาษาอังกฤษในฐานะภาษาต่างประเทศ | มหาวิทยาลัยศิลปากร (2557)",
+                expertise: ["การสอนภาษาอังกฤษ", "translation strategies for subtitles", "communication process innovation"],
+                pubs: [
+                    "2567 | สุรสีห์ ศรีอินทร์สุทธิ์ et al. (2567). นวัตกรรมกระบวนการสื่อสาร. วารสารศิลปศาสตร์ RMUTSB. (ระดับชาติ) [น้ำหนัก 0.8]",
+                    "2567 | ศศพักษณ์ ศิริสินโอฬาร et al. (2567). นวัตกรรมการบริหารเชิงกลยุทธ์. วารสารรัฐศาสตร์. (ระดับชาติ) [น้ำหนัก 0.6]",
+                    "2565 | มนพัฒน์ บุณยะบูรณ. (2565). การศึกษากลวิธีการแปลบทบรรยาย. วารสารสิรินธรปริทรรศน์. (ระดับชาติ) [น้ำหนัก 0.6]"
+                ]
+            },
+            {
+                name: "อาจารย์ อนุสรณ์ แซ่จันทร์", position: "อาจารย์", campus: "สุพรรณบุรี", degree: "ปริญญาเอก",
+                edu: "ปริญญาเอก: ปร.ด. ภาษาศาสตร์ | มหาวิทยาลัยศรีนครินทรวิโรฒ (2566)",
+                expertise: ["ภาษาศาสตร์", "vocabulary learning", "collocation analysis"],
+                pubs: [
+                    "2564 | อาคม สระบัว et al. (2564). การเพิ่มพูนคำศัพท์ผ่านการวิเคราะห์การปรากฏร่วม. วารสารศิลปศาสตร์ RMUTSB. (ระดับชาติ) [น้ำหนัก 0.6]"
+                ]
+            }
+        ];
+
+        let selectedCampusFilter = "ทั้งหมด";
+
+        // Tab Switcher Control
+        function switchTab(tabId, buttonElement) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            buttonElement.classList.add('active');
+        }
+
+        // Initialize Render of Charts (Using Chart.js)
+        function renderOverviewCharts() {
+            // Chart 1: Campus Side-by-Side Comparison Chart
+            const ctx1 = document.getElementById('campusComparisonChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ['อยุธยา', 'นนทบุรี', 'สุพรรณบุรี'],
+                    datasets: [
+                        {
+                            label: 'จำนวนอาจารย์ (คน)',
+                            data: [5, 5, 5],
+                            backgroundColor: '#ff8da1',
+                            borderRadius: 5
+                        },
+                        {
+                            label: 'ผลงานวิชาการ (ชิ้น)',
+                            data: [14, 11, 12],
+                            backgroundColor: '#d81b60',
+                            borderRadius: 5
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            // Chart 2: Education Pie Ratio
+            const ctx2 = document.getElementById('educationPieChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['ปริญญาเอก (PhD)', 'ปริญญาโท (Master)'],
+                    datasets: [{
+                        data: [4, 11],
+                        backgroundColor: ['#c2185b', '#ffccd7']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        // Render Directory Grid Cards with filter logic
+        function renderFacultyGrid() {
+            const grid = document.getElementById('facultyGrid');
+            const searchVal = document.getElementById('searchInput').value.toLowerCase();
+            grid.innerHTML = "";
+
+            let filteredList = facultyDataset.filter(item => {
+                const matchCampus = (selectedCampusFilter === "ทั้งหมด" || item.campus === selectedCampusFilter);
+                const matchKeyword = item.name.toLowerCase().includes(searchVal) || 
+                                     item.expertise.some(e => e.toLowerCase().includes(searchVal));
+                return matchCampus && matchKeyword;
+            });
+
+            filteredList.forEach((fac) => {
+                const card = document.createElement('div');
+                card.className = "faculty-card";
+                
+                // Show first 3 tags inside directory view
+                let tagsMarkup = fac.expertise.slice(0, 3).map(t => `<span class="tag">${t}</span>`).join('');
+                if(fac.expertise.length > 3) tagsMarkup += `<span class="tag">...</span>`;
+
+                card.innerHTML = `
+                    <div class="card-body">
+                        <span class="campus-badge"><i class="fa-solid fa-map-location-dot"></i> ศูนย์${fac.campus}</span>
+                        <div class="faculty-name">${fac.name}</div>
+                        <div class="faculty-position"><i class="fa-solid fa-briefcase"></i> ${fac.position}</div>
+                        <div class="info-row"><i class="fa-solid fa-graduation-cap"></i> วุฒิสูงสุด: ${fac.degree}</div>
+                    </div>
+                    <div class="card-footer">
+                        <span class="pub-count"><i class="fa-solid fa-file-invoice"></i> ผลงาน: <strong>${fac.pubs.length} ชิ้น</strong></span>
+                        <button class="view-btn" onclick="openDetailsModal('${fac.name}')">โปรไฟล์เต็ม <i class="fa-solid fa-circle-chevron-right"></i></button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function applyCampusFilter(campusName) {
+            selectedCampusFilter = campusName;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if(btn.innerText === campusName) btn.classList.add('active');
+            });
+            renderFacultyGrid();
+        }
+
+        // Modal Popups Controller
+        function openDetailsModal(facultyName) {
+            const fac = facultyDataset.find(f => f.name === facultyName);
+            if(!fac) return;
+
+            document.getElementById('modalTitle').innerText = `${fac.name} (${fac.position})`;
+            document.getElementById('modalCampus').innerHTML = `<i class="fa-solid fa-location-dot"></i> มหาวิทยาลัยเทคโนโลยีราชมงคลสุวรรณภูมิ ศูนย์พื้นที่ ${fac.campus}`;
+            document.getElementById('modalEducation').innerText = fac.edu;
+            
+            document.getElementById('modalExpertise').innerHTML = fac.expertise.map(e => `<span class="tag">${e}</span>`).join('');
+            document.getElementById('modalPublications').innerHTML = fac.pubs.map(p => `<li class="pub-item">${p}</li>`).join('');
+
+            document.getElementById('detailsModal').classList.add('active');
+        }
+
+        function closeDetailsModal() {
+            document.getElementById('detailsModal').classList.remove('active');
+        }
+
+        // Event Listener triggers
+        document.getElementById('searchInput').addEventListener('input', renderFacultyGrid);
+
+        // Core initializer
+        window.onload = () => {
+            renderOverviewCharts();
+            renderFacultyGrid();
+        };
+    </script>
+</body>
+</html>
